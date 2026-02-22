@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyMapLive — Моніторинг загроз</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="map"></div>
+  <div class="scanlines"></div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <div class="brand">
+      <span class="b-sky">SKY</span><span class="b-map">MAP</span><span class="b-live">LIVE</span>
+    </div>
+    <span class="sep">|</span>
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusLabel">З'ЄДНАННЯ...</span>
+    <span class="sep">|</span>
+    <span id="clockDisplay">--:--:--</span>
+    <span class="sep">|</span>
+    <span id="regionLoadLabel" class="region-load-label"></span>
+  </div>
+
+  <!-- LEGEND toggle -->
+  <div class="legend-wrap">
+    <button class="legend-toggle" id="legendToggle">🗺 ТИПИ</button>
+    <div class="legend" id="legend">
+      <div class="legend-title">ТИПИ ЗАГРОЗ</div>
+      <div class="legend-item"><span>🔴</span><span>Тривога оголошена</span></div>
+      <div class="legend-item"><span>🟢</span><span>Відбій тривоги</span></div>
+      <div class="legend-item"><span>🛸</span><span>БпЛА / Дрон / Shahed</span></div>
+      <div class="legend-item"><span>🚀</span><span>Ракета / Балістична</span></div>
+      <div class="legend-item"><span>💥</span><span>Вибух / Влучання</span></div>
+      <div class="legend-item"><span>✈️</span><span>Авіація / Літак</span></div>
+      <div class="legend-item"><span>💣</span><span>Артилерія / Обстріл</span></div>
+      <div class="legend-item"><span>🛡️</span><span>ППО / Перехоплення</span></div>
+      <div class="legend-item"><span>🔥</span><span>Пожежа / Руйнування</span></div>
+      <div class="legend-item"><span>⚡</span><span>Удар по інфраструктурі</span></div>
+      <div class="legend-item"><span>⚠️</span><span>Загроза / Увага</span></div>
+      <div class="legend-sep"></div>
+      <div class="legend-item"><span class="lc-dot" style="background:#ff2233"></span><span>Активна тривога</span></div>
+      <div class="legend-item"><span class="lc-dot" style="background:#00cc66"></span><span>Відбій</span></div>
+      <div class="legend-item"><span class="lc-dot" style="background:#ffaa00"></span><span>Інша загроза</span></div>
+    </div>
+  </div>
+
+  <!-- CONTROL PANEL -->
+  <div class="panel" id="panel">
+    <div class="panel-header" id="panelHeader">
+      <div class="panel-icon">🛰️</div>
+      <div class="panel-titles">
+        <div class="panel-title">SkyMapLive</div>
+        <div class="panel-sub">@UkraineAlarmSignal</div>
+      </div>
+      <button class="collapse-btn" id="collapseBtn" title="Згорнути">▼</button>
+    </div>
+
+    <div class="panel-body" id="panelBody">
+      <div class="divider"></div>
+      <div class="counter-block">
+        <div class="counter-item">
+          <div class="counter-value cv-red"  id="cntAlarm">0</div>
+          <div class="counter-label">ТРИВОГА</div>
+        </div>
+        <div class="counter-item">
+          <div class="counter-value cv-green" id="cntClear">0</div>
+          <div class="counter-label">ВІДБІЙ</div>
+        </div>
+        <div class="counter-item">
+          <div class="counter-value" id="cntTotal">0</div>
+          <div class="counter-label">ВСЬОГО</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="log-title">СТРІЧКА ПОДІЙ</div>
+      <div class="log-container" id="logContainer">
+        <div class="log-empty">Очікування даних…</div>
+      </div>
+      <div class="divider"></div>
+      <div class="btn-row">
+        <button class="btn"        id="btnReset">⊙ UA</button>
+        <button class="btn btn-warn"   id="btnClearZones">◈ Зони</button>
+        <button class="btn btn-danger" id="btnClear">✕ Все</button>
+      </div>
+      <div class="panel-footer">
+        <a href="https://t.me/UkraineAlarmSignal" target="_blank">@UkraineAlarmSignal</a> · 30 с
+      </div>
+    </div>
+  </div>
+
+  <!-- REGION DRAWER (slides in when clicking a region circle) -->
+  <div class="region-drawer" id="regionDrawer">
+    <div class="rd-head">
+      <div>
+        <div class="rd-title" id="rdTitle">Область</div>
+        <div class="rd-sub"   id="rdSub">Загрози: 0</div>
+      </div>
+      <button class="rd-close" id="rdClose">✕</button>
+    </div>
+    <div class="rd-type-counts" id="rdTypeCounts"></div>
+    <div class="rd-list" id="rdList"></div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-label">SML</div>
+    <div class="ticker"><span id="tickerText">SkyMapLive — Завантаження…</span></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
